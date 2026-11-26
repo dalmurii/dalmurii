@@ -4,7 +4,9 @@
 
 ---
 
-## aclspv / [essential](aclspv/essential/aclspv-essential.md)
+## aclspv
+
+### [essential](aclspv/essential/aclspv-essential.md)
 
 An annotated C-family language compiler library that lowers to SPIR-V
 directly from the libclang AST, without going through LLVM IR.
@@ -39,17 +41,6 @@ void vs(
 - [IV. Boundary](aclspv/essential/part-4-boundary.md) — portability is not negotiable
 
 <samp>C90 · libclang · SPIR-V · Vulkan · structured control flow · SSA</samp>
-
----
-
-## Other work
-
-When a tool is missing, I build it.
-
-| | |
-|---|---|
-| **port89** | Converts headers that do not follow C90 at build time — `long long` to typedefs, enum commas repositioned |
-| **PreProc** | The `ae2f_MAC` macro generator — a C++ template substitute that preserves types as comments |
 
 ---
 
