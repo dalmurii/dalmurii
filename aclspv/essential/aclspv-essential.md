@@ -134,17 +134,6 @@ ctx.dump_output1(n, buf);              /* 모듈 → 워드 배열 */
 
 ---
 
-#### 데모
-
-![데모](placeholder)
-
-SDL3 + Vulkan 윈도우. 네 개의 세로 레인이 있고, 포인터가 들어간 레인이 하이라이트된다.
-
-이 데모의 셰이더는 하나다. 빌드 플래그 `ACLSPV_INLINE_BY_DEFAULT` 만 다르면 **모듈이 달라진다** — `OpFunctionCall 12 → 3`.
-소스는 그대로이고, 인라이닝 정책만 바뀐다.
-
----
-
 #### 검증
 
 - 모든 테스트 모듈을 `spirv-val` 로 검증한다 — `test/compile/` **49 케이스** + 좁은 float 별도 7 케이스
