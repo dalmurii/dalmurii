@@ -32,7 +32,7 @@ void vs(
 | **Spec** | [aclang.adoc](https://github.com/aclspv/essential/blob/master/aclang.adoc) — 1,308 lines |
 | **Attributes** | 19 (execution model, storage class, layout, builtin, …) |
 
-**Read**
+**Read (ko-kr)**
 
 - [Overview](aclspv/essential/aclspv-essential.ko-kr.md) — timeline, summary, landing page
 - [I. Input](aclspv/essential/part-1-input.ko-kr.md) — an IR that loses type is unusable
