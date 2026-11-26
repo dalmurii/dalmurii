@@ -6,7 +6,7 @@
 
 ## aclspv
 
-### [essential](aclspv/essential/aclspv-essential.md)
+### [essential](https://github.com/aclspv/essential)
 
 An annotated C-family language compiler library that lowers to SPIR-V
 directly from the libclang AST, without going through LLVM IR.
@@ -34,11 +34,11 @@ void vs(
 
 **Read**
 
-- [Overview](aclspv/essential/aclspv-essential.md) — timeline, summary, landing page
-- [I. Input](aclspv/essential/part-1-input.md) — an IR that loses type is unusable
-- [II. Shape](aclspv/essential/part-2-shape.md) — I dropped recursion and built a stack
-- [III. Foundation](aclspv/essential/part-3-foundation.md) — the price of a changed requirement
-- [IV. Boundary](aclspv/essential/part-4-boundary.md) — portability is not negotiable
+- [Overview](aclspv/essential/aclspv-essential.ko-kr.md) — timeline, summary, landing page
+- [I. Input](aclspv/essential/part-1-input.ko-kr.md) — an IR that loses type is unusable
+- [II. Shape](aclspv/essential/part-2-shape.ko-kr.md) — I dropped recursion and built a stack
+- [III. Foundation](aclspv/essential/part-3-foundation.ko-kr.md) — the price of a changed requirement
+- [IV. Boundary](aclspv/essential/part-4-boundary.ko-kr.md) — portability is not negotiable
 
 <samp>C90 · libclang · SPIR-V · Vulkan · structured control flow · SSA</samp>
 

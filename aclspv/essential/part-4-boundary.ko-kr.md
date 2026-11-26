@@ -2,7 +2,7 @@
 
 ---
 
-[개요](aclspv-essential.md) · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · **편 IV**
+[개요](aclspv-essential.ko-kr.md) · [편 I](part-1-input.ko-kr.md) · [편 II](part-2-shape.ko-kr.md) · [편 III](part-3-foundation.ko-kr.md) · **편 IV**
 
 ---
 
@@ -333,4 +333,4 @@ git log -S"port89" -- CMakeLists.txt
 
 ---
 
-[개요](aclspv-essential.md) · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · **편 IV**
+[개요](aclspv-essential.ko-kr.md) · [편 I](part-1-input.ko-kr.md) · [편 II](part-2-shape.ko-kr.md) · [편 III](part-3-foundation.ko-kr.md) · **편 IV**

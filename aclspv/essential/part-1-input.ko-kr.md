@@ -2,7 +2,7 @@
 
 ---
 
-[개요](aclspv-essential.md) · **편 I** · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md)
+[개요](aclspv-essential.ko-kr.md) · **편 I** · [편 II](part-2-shape.ko-kr.md) · [편 III](part-3-foundation.ko-kr.md) · [편 IV](part-4-boundary.ko-kr.md)
 
 ---
 
@@ -365,4 +365,4 @@ push constant 싱글톤을 버린 것은 그로부터 **한 달 뒤** (`157c644`
 
 ---
 
-[개요](aclspv-essential.md) · **편 I** · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md)
+[개요](aclspv-essential.ko-kr.md) · **편 I** · [편 II](part-2-shape.ko-kr.md) · [편 III](part-3-foundation.ko-kr.md) · [편 IV](part-4-boundary.ko-kr.md)

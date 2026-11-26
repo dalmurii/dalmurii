@@ -2,7 +2,7 @@
 
 ---
 
-[개요](aclspv-essential.md) · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · **편 III** · [편 IV](part-4-boundary.md)
+[개요](aclspv-essential.ko-kr.md) · [편 I](part-1-input.ko-kr.md) · [편 II](part-2-shape.ko-kr.md) · **편 III** · [편 IV](part-4-boundary.ko-kr.md)
 
 ---
 
@@ -422,4 +422,4 @@ SPIR-V 는 나오고 `spirv-val` 도 통과하고, 셰이더는 돌고, **자원
 
 ---
 
-[개요](aclspv-essential.md) · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · **편 III** · [편 IV](part-4-boundary.md)
+[개요](aclspv-essential.ko-kr.md) · [편 I](part-1-input.ko-kr.md) · [편 II](part-2-shape.ko-kr.md) · **편 III** · [편 IV](part-4-boundary.ko-kr.md)
