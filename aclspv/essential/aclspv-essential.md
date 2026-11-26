@@ -9,7 +9,7 @@
 
 ---
 
-**개요** · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md) · [부록](appendix.md)
+**개요** · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md)
 
 ---
 
@@ -22,7 +22,6 @@
 | [편 II](part-2-shape.md) | 모양 — 재귀를 버리고, 스택을 만들었다 | 2.1 – 2.6 |
 | [편 III](part-3-foundation.md) | 기반 — 요구사항 변경의 가격표 | 3.1 – 3.9 |
 | [편 IV](part-4-boundary.md) | 경계 — 이식성은 타협하지 않는다 | 4.1 – 4.8 |
-| [부록](appendix.md) | 소재 배분 · 가드레일 · 작업 순서 | §5 – §7 |
 
 > 본문 4편은 각각 별도 페이지다. 랜딩을 읽고 내려가면 된다.
 
@@ -168,4 +167,4 @@ ctx.dump_output1(n, buf);              /* 모듈 → 워드 배열 */
 
 ---
 
-**개요** · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md) · [부록](appendix.md)
+**개요** · [편 I](part-1-input.md) · [편 II](part-2-shape.md) · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md)

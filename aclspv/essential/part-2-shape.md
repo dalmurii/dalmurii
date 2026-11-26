@@ -2,7 +2,7 @@
 
 ---
 
-[개요](aclspv-essential.md) · [편 I](part-1-input.md) · **편 II** · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md) · [부록](appendix.md)
+[개요](aclspv-essential.md) · [편 I](part-1-input.md) · **편 II** · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md)
 
 ---
 
@@ -289,4 +289,4 @@ AI 가 visit/carve 를 설계한 게 아니고, AI 없이도 이 구조는 필�
 
 ---
 
-[개요](aclspv-essential.md) · [편 I](part-1-input.md) · **편 II** · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md) · [부록](appendix.md)
+[개요](aclspv-essential.md) · [편 I](part-1-input.md) · **편 II** · [편 III](part-3-foundation.md) · [편 IV](part-4-boundary.md)
