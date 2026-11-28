@@ -18,9 +18,10 @@
 | 3.5 다음 커밋에서 완성 | view-based access + SSA tracking (`reg/view.c`, `reg/var.c`) | `0777354` |
 | 3.6 이름 붙이기 | `aclty` / `aclexpr` 를 "utility" 라 부르던 시절이 끝나고 각자 **책임과 이름**을 갖게 됨. 이름 붙이기 = 리팩터링의 완료 조건 | — |
 | 3.7 inliner 서브섹션 | **single-iteration loop scaffold** — early return 을 `OpSelection` 밖으로 branch 하지 않기 위해 loop 로 감싸 back-edge 로 되돌린다. slice-local register 문제와 직결 | `aclang.adoc` Inline 절, `c614c15` |
-| 3.8 **RAII + 맹글링** | 소멸자 스코프 스택이 **다시 `x_scale`** 이다. 서브오브젝트 소멸자는 뷰라서 `OpFunctionCall` 불가 → **인라인 필수, 아니면 컴파일 오류** | `e846153`, `aclemit/dtor.h`, `aclemit/dtor.c` |
-| 3.8.2 맹글링 + USR | Itanium 맹글링을 받아들이면 `static` 이름 충돌이 생긴다 → **USR 캐시와 한 쌍**. C++ 메서드와 `static` 을 같은 커밋에서 처리 | `68410a9`, `aclsym/fn.h` |
-| 3.9 **왜 만들었나** | 셰이더에 C++ 소멸자가 꼭 필요한 건 아니다. 하지만 무시하면 "죽지 않고 조용히 틀리는" 실패다. **받아들이는 문법에 의미를 끝까지 붙이지 않으면 그건 컴파일러가 아니다** | — |
+| 3.8 **scaffold vs 폴딩** | single-iteration loop scaffold 가 **리터럴 폴딩을 죽인다.** return 이 하나뿐인 본문은 scaffold 없이 carve 해서 리터럴을 살린다. API 가 리터럴 상태를 아웃파라미터로 돌려줘야 한다 | `ef69199`, `aclemit/inline.h`, `test/compile/inline-literal-fold.1.0.c` |
+| 3.9 **RAII + 맹글링** | 소멸자 스코프 스택이 **다시 `x_scale`** 이다. 서브오브젝트 소멸자는 뷰라서 `OpFunctionCall` 불가 → **인라인 필수, 아니면 컴파일 오류** | `e846153`, `aclemit/dtor.h`, `aclemit/dtor.c` |
+| 3.9.2 맹글링 + USR | Itanium 맹글링을 받아들이면 `static` 이름 충돌이 생긴다 → **USR 캐시와 한 쌍**. C++ 메서드와 `static` 을 같은 커밋에서 처리 | `68410a9`, `aclsym/fn.h` |
+| 3.10 **왜 만들었나** | 셰이더에 C++ 소멸자가 꼭 필요한 건 아니다. 하지만 무시하면 "죽지 않고 조용히 틀리는" 실패다. **받아들이는 문법에 의미를 끝까지 붙이지 않으면 그건 컴파일러가 아니다** | — |
 
 **핵심 문장:** *"구조를 바꾸면, 이전 구조에서는 존재하지 않았던 버그 종류가 생긴다. 그게 내가 지불한 가격표다."*
 
@@ -275,7 +276,89 @@ aclspv_id_t aclcur_reg_ghost(aclspv_id_t c_base, h_aclspv_ctx_t h_ctx);
 
 > 인라이너를 만들려고 register 로 갔더니, 인라이너를 만들려면 다시 그 레지스터의 소유권 문제를 풀어야 했다.
 
-## 3.8 그 다음에 온 것 — RAII 와 맹글링
+## 3.8 그런데 그 scaffold 가 폴딩을 죽였다
+
+3.7 을 다 만든 직후에, 다른 문제가 드러났다 (`ef69199`, 2026-11-27).
+
+```c
+__attribute__((always_inline)) int add3(int a) { return a + 3; }
+void entry(int* out) { *out = add3(4) + 1; }
+```
+
+`add3` 의 본문은 `return a + 3` 하나다.
+이걸 3.7 의 scaffold 로 감싸면, `a` 는 loop-header phi 를 거쳐 읽힌다.
+그 순간 `4` 는 **리터럴이 아니라 런타임 값**이 된다.
+
+그러면 `add3(4) + 1` 은 상수 8 로 접히지 않는다.
+`OpConstant 8` 대신 `OpLoad` + `OpIAdd` 가 나간다.
+**최적화를 켜려고 만든 구조가, 다른 최적화를 껐다.**
+
+### 3.8.1 해법 — scaffold 를 안 쓰는 경우를 하나 더 만든다
+
+본문 모양이 하나뿐인 경우에는 scaffold 가 필요 없다.
+
+```c
+/* lib/aclemit/inline.h */
+/** a body whose only return is the last statement of its block is carved
+ * straight into the caller's block: the return stores the result and leaves
+ * the block open, so no scaffold, no carry phi — which is what keeps a literal
+ * argument a literal on the way in AND on the way out. */
+```
+
+**return 이 블록의 마지막 문장 하나뿐이면**, 그 본문은 호출자의 블록에 **그대로** 조각난다.
+블록을 닫지 않고 결과만 스토어하고 열어 두면, 파라미터 읽기가 여전히 호출자의 SSA 값이다.
+
+| 본문 모양 | 처리 | 리터럴 |
+|---|---|---|
+| return 이 블록 마지막 하나 | scaffold 없이 그대로 carve | **유지** → `add3(4) + 1` = 상수 8 |
+| return 여러 개 / selection 안 | single-iteration loop scaffold | phi 를 거쳐 런타임 값으로 붕괴 |
+
+### 3.8.2 API 가 리터럴 상태를 돌려줘야 했다
+
+여기서 함수 시그니처가 바뀐다.
+
+```c
+aclspv_bool_t aclemit_inline_fn(
+		CXCursor	c_fn,
+		CXCursor	c_body,
+		const aclspv_id_t* c_args,
+		aclspv_wrd_t	c_num,
+		aclspv_id_t*	wr_ret,
+		acltrl_mask_t*	wr_lit_mask_opt,   /* 추가 */
+		acltrl_t*	wr_literal_opt,        /* 추가 */
+		h_aclspv_ctx_t	h_ctx
+		);
+```
+
+주석이 이유를 직접 말한다.
+
+```c
+/* wr_lit_mask_opt / wr_literal_opt receive that value's literal state: a
+ * literal return value stays a literal here instead of collapsing into the
+ * runtime phi, so a call site can keep folding (`f(4) + 1`). */
+```
+
+**인라이닝이 끝난 뒤에도 그 값이 리터럴이었는지를 호출자가 알아야 한다.**
+모르면 `add3(4) + 1` 의 오른쪽 항을 붙일 때 접을 수 없다.
+
+이게 편 III 의 반복된 교훈을 또 한 번 보여준다.
+**값을 넘기는 것과, 그 값이 무엇인지 함께 넘기는 것은 다른 일이다.**
+
+### 3.8.3 그래서 이 절은 3.7 의 반전이다
+
+3.7 에서 scaffold 는 **early return 을 구조적으로 처리하는 해법**이었다.
+참이다. 그게 없으면 `OpSelection` 밖으로 나가는 branch 를 만들어야 한다.
+
+하지만 그 해법은 **phi 를 하나 더 만드는 일**이고, phi 는 리터럴을 지운다.
+그래서 최적화와 구조적 제어흐름이 같은 자리에서 충돌했다.
+
+답은 하나를 포기하는 게 아니었다.
+**필요 없는 경우에는 scaffold 를 안 쓰는 것**이었다.
+return 이 하나면 scaffold 는 애초에 필요 없다. 필요할 때만 쓴다.
+
+> 구조를 정당화한 논리와, 그 구조를 피하는 논리가, 같은 파일의 위아래 주석에 나란히 있다.
+
+## 3.9 그 다음에 온 것 — RAII 와 맹글링
 
 `aclcur` 이주가 10월이었고, 그 위에 C++ 객체 모델을 올린 것이 **11월 26일**이다.
 문서 기준으로 거의 마지막 작업이다.
@@ -320,7 +403,7 @@ aclspv_bool_t aclemit_dtor_flush_to(
 편 II 에서 재귀를 피하려고 만든 그 자료구조가, 여기서는 **어느 블록이 어느 블록 안에 있는지**를 나타내는 데 다시 쓰인다.
 `return` 이나 `break` 로 블록을 빠져나가면, 그 프레임보다 안쪽 것만 골라서 소멸자를 돌려야 한다. 그게 `flush_to` 다.
 
-## 3.8.1 그리고 여기서 소유권 문제가 한 번 더 터진다
+## 3.9.1 그리고 여기서 소유권 문제가 한 번 더 터진다
 
 소멸자를 붙이자마자, 편 III 앞부분의 주제가 또 나온다.
 
@@ -357,7 +440,7 @@ if(p_reg->m_flag0 & aclcur_flag0_reg(ACLCUR_FLAG0_REG_ALIAS2)) {
 소멸자를 인라인하려면 single-iteration loop scaffold 가 필요하고, 그건 레지스터 소유권 문제(3.7)를 부른다.
 **C++ 소멸자 하나 붙이려고 편 II 와 편 III 의 거의 모든 것이 필요했다.**
 
-## 3.8.2 맹글링 — 그리고 이게 왜 같은 커밋에 있었나
+## 3.9.2 맹글링 — 그리고 이게 왜 같은 커밋에 있었나
 
 같은 날, 다른 커밋에서 **맹글링을 받아들이게** 했다 (`68410a9`).
 
@@ -390,7 +473,7 @@ aclspv_wrd_t	m_idx_usr;
 **한쪽을 바꾸면 다른 쪽 규칙이 따라 바뀐다.**
 이름을 받아들이는 순간, 이름의 유일성이 깨지고, 그걸 다시 보장할 장치가 필요해진다.
 
-## 3.9 그런데 이걸 왜 만들었나
+## 3.10 그런데 이걸 왜 만들었나
 
 여기까지만 보면 기술 나열이다. 정직하게 말해야 한다.
 
