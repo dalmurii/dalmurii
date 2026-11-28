@@ -17,13 +17,16 @@
 | 4.5 **같은 발상, 내 코드에도** | `ae2f_MAC` 이 `.cc` 를 헤더로 펼치면서 **매크로 인자에서 사라진 타입을 `/* ... */ r,` 로 남긴다** | `src/lib/util/vcopr.cc`, 생성물 `build/.../.aclspv/util/vcopr.h` |
 | 4.6 왜 매크로였나 | 연산자 토큰(`|=`, `++`)을 인자로 받아야 했다. C 에는 그 방법이 매크로뿐 | `ae2f_MAC((L, k_oper, k_oper_inc, ))` |
 | 4.7 결정성 | 정적 벤더링 → 동적 변환. **부채를 갚은 게 아니라, 부채가 발생할 수 없게 만들었다** | `git log -S"port89" -- CMakeLists.txt` → `97c263f` 단 한 건 |
-| 4.8 결합 | 이 작업이 `aclcur` 이주와 **같은 커밋**에서 일어남. 기반을 갈아엎으면서 "앞으로 손 벤더링은 없다" 는 규칙도 세움 | `97c263f` |
+| 4.8 **주소 모델이 언어를 정한다** | logical 에서는 `p + n` 이 거부되고 physical 에서는 `OpPtrAccessChain` 이 된다. **같은 C 코드가 모델에 따라 되기도 하고 안 되기도 한다** | `ACLSPV_COMPILE_POINTER_ARITHMETIC`, `aclang.adoc` Addressing model |
+| 4.8.1 **matrix = 타입이 명령어** | `aclspv_mat_coop` → `OpTypeCooperativeMatrixKHR`, **`OpTypeMatrix` 가 아니다.** opaque 라 `m.[i]` 가 없다 → 컴파일 오류 | `lib/aclattr/mat.h`, `test/mat/` 42 + `mat-fail/` 19 |
+| 4.8.2 **같은 결론** | "비슷하게 생겼으니 비슷하게 동작할 것" 을 조용히 만족시키지 않는다. 3.10 의 문장이 여기서 반복된다 | — |
+| 4.9 결합 | 이 작업이 `aclcur` 이주와 **같은 커밋**에서 일어남. 기반을 갈아엎으면서 "앞으로 손 벤더링은 없다" 는 규칙도 세움 | `97c263f` |
 
 **핵심 문장:** *"변환은 손실이다. 그리고 좋은 변환기는 자기가 무엇을 잃었는지 적어 둔다."*
 
 **보조 문장:** *"C90 이라는 원칙을 자기 코드에만 적용하면 그건 취향이고, 외부 의존성까지 밀어붙이면 그건 이식성이다."*
 
-**구조:** 4.4(남의 헤더를 변환하며 타입을 주석으로 남김) → 4.5(내 코드를 매크로로 펼치며 같은 일) → 4.7(그래서 자동화) 로 이어지는 세 단계가 이 편의 뼈대다.
+**구조:** 4.4(남의 헤더를 변환하며 타입을 주석으로 남김) → 4.5(내 코드를 매크로로 펼치며 같은 일) → 4.7(그래서 자동화) 로 이어지는 세 단계가 이 편의 앞 절반을 만든다. 뒤 절반은 4.8(주소 모델과 matrix)이 "타겟이 허용하는 것과 언어가 허용하는 것을 분리한다" 로 닫는다.
 
 ---
 
@@ -310,7 +313,79 @@ git log -S"port89" -- CMakeLists.txt
 즉 이 결정이 **한 번** 내려졌고, 지금까지 **한 번도 손대지 않았다는** 뜻이다.
 헤더가 갱신될 때마다 무언가를 고치는 일이 없어졌기 때문이다.
 
-## 4.8 그리고 이걸 이주와 같은 커밋에서 했다
+## 4.8 주소 모델이 언어를 정한다
+
+4.1 에서 말한 건 "헤더가 C90 이 아니다" 였다.
+더 깊은 층에도 같은 문제가 있다. **타겟이 허용하는 것과 내 언어가 허용하는 것을 분리해서 다뤄야 한다**는 것이다.
+
+포인터가 그 예다.
+SPIR-V 는 주소 모델을 둘로 나눈다. 그리고 그 둘은 **포인터가 무엇인지를 다르게 정의한다.**
+
+| | `Logical` (기본) | `Physical32` / `Physical64` / `PhysicalStorageBuffer64` |
+|---|---|---|
+| 포인터란 | 크기 없는 추상 핸들 | **주소** — 크기가 있고 step 이 있다 |
+| `p[i]` | `p[0]` 만 허용 (`p[0]` 은 `p` 자신) | `OpPtrAccessChain` |
+| `p + n` | **거부** (`ACLSPV_COMPILE_POINTER_ARITHMETIC`) | `OpPtrAccessChain` |
+| `p == q` | **거부** | `OpPtrEqual` / `OpPtrNotEqual` |
+| `p - q` | **거부** | `OpPtrDiff` |
+
+**같은 C 코드가 주소 모델에 따라 컴파일되기도 하고 안 되기도 한다.**
+`p + 1` 은 logical 에서 의미가 없고 physical 에서 의미가 있다.
+그걸 f32 로 몰래 넓히는 것처럼 "알아서 해 주기"로 처리할 수 없다.
+**logical pointer 에는 step 이라는 개념 자체가 없기 때문이다.**
+
+그래서 에러를 하나 만들었다.
+
+```c
+ACLSPV_COMPILE_POINTER_ARITHMETIC
+```
+
+이름이 "지원 안 함"이 아니라 **"이 모델에서는 산술이 아니다"** 를 말한다.
+
+### 4.8.1 matrix — 타입이 곧 명령어다
+
+같은 종류의 결정이 matrix 에도 있다.
+
+C 의 2차원 배열로 matrix 를 흉내낼 수 있다. 하지만 SPIR-V 에는 `OpTypeMatrix` 가 따로 있다.
+그리고 cooperative matrix 는 아예 **다른 타입**이다.
+
+```c
+/* lib/aclattr/mat.h */
+/** only the cooperative marker changes the SPIR-V type: it is opaque, so it
+ * is an `OpTypeCooperativeMatrixKHR` and not an `OpTypeMatrix` at all, and
+ * its scope and use are operands OF that type. */
+```
+
+`aclspv_mat_coop(scope, use)` 를 붙이면 `OpTypeCooperativeMatrixKHR` 이 나간다.
+**`OpTypeMatrix` 가 아니라 완전히 다른 타입이다.**
+
+그리고 opaque 라는 말에는 대가가 따른다.
+
+> a cooperative matrix is opaque: its memory size is 0, and it has no addressable element.
+> reading or writing `m.[i]` on one is refused (`ACLSPV_COMPILE_UNHANDLED_CARVE`), because **no such value exists in the module**.
+
+배열처럼 생겼지만 배열이 아니다. `m.[i]` 로 원소를 꺼낼 수 없다.
+값을 넣고 빼는 길은 `aclspv_mat_coopload` / `aclspv_mat_coopstore` 뿐이다.
+
+여기서도 선택은 같았다.
+**배열처럼 보이게 해 주는 대신, 배열이 아니라고 말한다.**
+
+### 4.8.2 두 사례가 같은 결론으로 간다
+
+| | 표면 | 실제 |
+|---|---|---|
+| 포인터 산술 | C 스럽게 쓸 수 있다 | logical 에서는 step 이 없다 |
+| cooperative matrix | 배열처럼 보인다 | opaque 라 원소가 없다 |
+
+둘 다 **"비슷하게 생겼으니 비슷하게 동작할 것이다"** 라는 기대를 깨는 지점이다.
+이 프로젝트는 그 기대를 조용히 만족시키지 않는다. 컴파일을 멈추고 이름을 붙인다.
+
+> 받아들이는 문법에 의미를 끝까지 붙이지 않으면, 그건 컴파일러가 아니다.
+
+이건 3.10 에서 쓴 문장이다.
+C++ 소멸자를 두고 한 말이었는데, 주소 모델과 matrix 에서 똑같이 적용된다.
+
+## 4.9 그리고 이걸 이주와 같은 커밋에서 했다
 
 `97c263f` 는 두 개의 다른 종류의 변경을 담고 있다.
 

@@ -1,7 +1,7 @@
 # aclspv-essential
 
 > 주석 달린 C-family 소스를 libclang AST로 받아 SPIR-V 를 직접 내리는 C90 컴파일러 라이브러리.
-> 38k LOC · 365 커밋 · 2025.12 – 2026.11
+> 59k LOC · 414 커밋 · 2025.12 – 2026.11
 
 문서 종류: **4부작 테크니컬 에세이 + 랜딩 1페이지 + 데모 1개**
 상태: **5편 원고 완료**, 게시 전 작업 남음
@@ -54,7 +54,7 @@
 | 2026.01–05 | entrypoint → expression 순서로 확장 | `5614361` 등 |
 | 2026.05.03 | assign 로직이 carve 밖으로, OpenCL C 를 그대로 따르지 않기로 | `122f047` |
 | 2026.05.29–06.02 | carve 분리 → mass refactour → migration | `6bec7db`, `5aa86b7`, `c66e57b`, `3ce532a` |
-| 2026.06.22 | 타인 PR, C90 형변환 수정 (365 커밋 중 유일한 AI 공동저자) | `9d1f1af` (#7) |
+| 2026.06.22 | 타인 PR, C90 형변환 수정 (414 커밋 중 유일한 AI 공동저자) | `9d1f1af` (#7) |
 | **2026.10.08** | **`aclcur` 대이주** — memory-based → register-based + 벤더 헤더 폐기 | `97c263f` (#8, 193 files) |
 | 2026.10.14 | view-based access + SSA tracking 완성 | `0777354` |
 | 2026.10.24 | opcode 는 visit 에서 결정, carve 는 switch 로 소비 | `0d3d252` |
@@ -100,7 +100,7 @@
 clang AST 에서 출발해 SPIR-V 를 손으로 조립한다. LLVM IR 을 거치지 않는다.
 C90 으로 쓰였고, 외부 헤더까지 C90 으로 강제한다.
 
-`38k LOC` · `C90` · `libclang` · `SPIR-V` · `2025.12 – 현재 진행 중`
+`59k LOC` · `C90` · `libclang` · `SPIR-V` · `2025.12 – 현재 진행 중`
 
 ---
 
@@ -148,9 +148,9 @@ ctx.dump_output1(n, buf);              /* 모듈 → 워드 배열 */
 
 #### 검증
 
-- 모든 테스트 모듈을 `spirv-val` 로 검증한다 — `test/compile/` **49 케이스** + 좁은 float 별도 7 케이스
-- 언어 명세 **1,308줄** — `aclang.adoc`
-- 어노테이션 속성 **19 종**, 좁은 float(f16 · bf16 · fp8 두 인코딩), structured control flow, inliner, C++ 소멸자
+- 모든 테스트 모듈을 `spirv-val` 로 검증한다 — `test/compile/` **61 케이스** + 좁은 float 별도 7 케이스
+- 언어 명세 **1,818줄** — `aclang.adoc`
+- 어노테이션 속성 **23 종**, 좁은 float(f16 · bf16 · fp8 두 인코딩), structured control flow, inliner, C++ 소멸자
 
 > 빌드가 통과하면 구조가 맞다. 통과하지 않으면 어디가 틀렸는지 컴파일러가 말해준다.
 
@@ -160,10 +160,15 @@ ctx.dump_output1(n, buf);              /* 모듈 → 워드 배열 */
 
 미완성 프로젝트다. 다음은 의도적으로 지원하지 않는다.
 
-- 재귀 호출 (직접·상호) — SPIR-V 의 `OpFunctionCall` 에 재귀가 없다. `ACLSPV_COMPILE_RECURSIVE_CALL` 로 보고한다
+- 전역 변수, 지정 초기화 목록, OpenCL 메모리 모델, `VK_KHR_relaxed_block_layout`
+- `bf16` / `fp8` 블록 스코프 변수 — 인자·포인티·반환값·식 값으로만 존재한다
 - fp8 산술·비교·math — 인코딩이 그런 명령을 정의하지 않는다. **f32 로 몰래 넓히지 않고** 컴파일 오류로 거부한다
-- 전역 변수, 지정 초기화 목록, OpenCL 메모리 모델, 물리 주소 지정에서의 포인터 산술
-- `bf16` / `fp8` 블록 스코프 변수
+- `enum` 과 `void *` 을 타입으로 쓰는 것. `short`/`char` 스칼라, 인라인 선언한 익명 struct, 함수 포인터, 배열→포인터 decay
+- **logical addressing 에서의 포인터 산술·비교** (`p + n`, `p == q`) — logical pointer 는 크기가 없는 추상 핸들이라 step 이 없다. `p[0]` 은 `p` 자신이라 된다
+- 재귀 호출 (직접·상호) — 기본은 거부하고 `ACLSPV_COMPILE_RECURSIVE_CALL` 로 보고한다. SPIR-V 자체는 재귀 `OpFunctionCall` 을 허용하지만 **Vulkan 은 순환 없는 호출 그래프를 요구한다** (`VUID-StandaloneSpirv-None-04634`). 타겟이 허용하면 `ACLSPV_CTX_FLAG0_ALLOW_RECURSION` 로 켤 수 있다
+
+물리 주소 지정(`Physical32`/`Physical64`/`PhysicalStorageBuffer64`)에서는 반대다.
+`p[i]` 가 `OpPtrAccessChain` 이 되고, 포인터 산술·비교가 **전부 동작한다** (`OpPtrDiff`, `OpPtrEqual`, …).
 
 전체 목록은 [`aclang.adoc` 의 Restriction 절](https://github.com/aclspv/essential/blob/master/aclang.adoc#Restriction) 에 있다.
 

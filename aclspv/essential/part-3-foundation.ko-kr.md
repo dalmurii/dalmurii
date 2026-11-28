@@ -14,7 +14,7 @@
 | 3.2 가격표 | 커밋 메시지를 그대로 인용: **"# THIS SHOULD BE MARKED AS A REMINDER HOW A CHANGE OF REQUIREMENTS COULD COST"** | `97c263f` |
 | 3.3 통계 (정직한 분해) | 193 files, +12,933 / −15,852. **단, 두 종류의 변경이 섞여 있다** — ① 구조 교체 ② 손 벤더링 헤더 폐기 (편 IV) | `97c263f` |
 | 3.4 고치는 동안 | 구체적 증거 — 추적 값 해제 버그, nested carve 가 바깥 slice 의 id 를 훔침 | `c7ffee8`, `c614c15` |
-| 3.4.1 **AI 없음** | 전체 365 커밋 중 AI 공동저자는 `9d1f1af` 단 한 건. `97c263f` 에는 없음. 시리즈에서 유일하게 "대가를 지불만 한" 편 | `git log --grep` |
+| 3.4.1 **AI 없음** | 전체 414 커밋 중 AI 공동저자는 `9d1f1af` 단 한 건. `97c263f` 에는 없음. 시리즈에서 유일하게 "대가를 지불만 한" 편 | `git log --grep` |
 | 3.5 다음 커밋에서 완성 | view-based access + SSA tracking (`reg/view.c`, `reg/var.c`) | `0777354` |
 | 3.6 이름 붙이기 | `aclty` / `aclexpr` 를 "utility" 라 부르던 시절이 끝나고 각자 **책임과 이름**을 갖게 됨. 이름 붙이기 = 리팩터링의 완료 조건 | — |
 | 3.7 inliner 서브섹션 | **single-iteration loop scaffold** — early return 을 `OpSelection` 밖으로 branch 하지 않기 위해 loop 로 감싸 back-edge 로 되돌린다. slice-local register 문제와 직결 | `aclang.adoc` Inline 절, `c614c15` |
@@ -117,7 +117,7 @@ without copying ALL blocks while pushing middle-where of emission buffer.
 여기서 이 시리즈의 다른 편과 결정적으로 갈린다.
 **이 커밋에는 AI 가 기여하지 않았다.**
 
-전체 365개 커밋을 뒤져 보면, AI 공동 저자 표기(`Co-authored-by`)는 **단 한 번** 나온다.
+전체 414개 커밋을 뒤져 보면, AI 공동 저자 표기(`Co-authored-by`)는 **단 한 번** 나온다.
 2026년 6월 22일, `9d1f1af` — 다른 사람이 올린 PR 이고, 내용은 **C90 암시적 형변환 누락 수정**(4 files, ±18줄)이다.
 본문에 `chatgpt` · `claude` · `gemini` 같은 단어도, `Generated-by` 류의 꼬리표도 없다.
 

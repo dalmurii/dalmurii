@@ -26,11 +26,11 @@ void vs(
 
 | | |
 |---|---|
-| **Size** | 40k LOC · 365 commits · since 2025.12 |
-| **Split** | 26k lines C · 12k lines headers · 2.3k lines C++ templates |
-| **Tested** | 49 compile tests, every module validated by `spirv-val` |
-| **Spec** | [aclang.adoc](https://github.com/aclspv/essential/blob/master/aclang.adoc) — 1,308 lines |
-| **Attributes** | 19 (execution model, storage class, layout, builtin, …) |
+| **Size** | 59k LOC · 414 commits · since 2025.12 |
+| **Split** | 36k lines C · 21k lines headers · 2.6k lines C++ templates |
+| **Tested** | 61 compile tests, every module validated by `spirv-val` |
+| **Spec** | [aclang.adoc](https://github.com/aclspv/essential/blob/master/aclang.adoc) — 1,818 lines |
+| **Attributes** | 23 (execution model, storage class, layout, builtin, matrix, …) |
 
 **Read (ko-kr)**
 
