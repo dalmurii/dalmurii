@@ -55,13 +55,38 @@
 				<h2>Open-source contributions</h2>
 				<article class="entry">
 					<h3><a href="https://github.com/llvm/llvm-project">LLVM Project</a></h3>
-					<p>Submitted an upstream contribution to LLVM.</p>
+					<p class="subtitle">Merged pull request</p>
+					<ul>
+						<li>
+							<a href="https://github.com/llvm/llvm-project/pull/154541">#154541 — Singleton hack of fixing static initialisation order fiasco</a>
+							<p>Fixes incorrect destruction of LLVM's global objects when <code>llvm-project</code> is linked indirectly into a program as a shared library, through another shared library such as <code>clspv_core.so</code>. This reports <code>free(): invalid size</code> aborts caused by static initialisation and destruction order.</p>
+						</li>
+					</ul>
 				</article>
 				<article class="entry">
 					<h3><a href="https://github.com/google/clspv">Google clspv</a></h3>
-					<p>Made two contributions to clspv, a compiler in the OpenCL-to-SPIR-V ecosystem.</p>
+					<p class="subtitle">Two merged pull requests · OpenCL-to-SPIR-V compiler</p>
+					<ul>
+						<li>
+							<a href="https://github.com/google/clspv/pull/1508">#1508 — C interface header</a>
+							<p>Makes <code>include/clspv/Compiler.h</code> compatible with C99, adds a <code>const</code> qualifier to the input of <code>clspvCompileFromSourcesString</code>, and introduces an optional <code>clspv_restrict</code> qualifier.</p>
+						</li>
+						<li>
+							<a href="https://github.com/google/clspv/pull/1505">#1505 — Building failure on systems where <code>rsqrt</code> is declared as a cmath builtin</a>
+							<p>Moves clspv's local <code>rsqrt</code> helper into an anonymous <code>clspv_local</code> namespace as a <code>static</code> function, so builds no longer fail on systems where <code>&lt;cmath&gt;</code> pre-declares <code>rsqrt</code>.</p>
+						</li>
+					</ul>
 				</article>
-				<p class="note">Direct pull-request links and concise change descriptions should be added before publication.</p>
+				<article class="entry">
+					<h3><a href="https://github.com/dxdxffgg99/llvm-project">LLVM Project (fork contribution)</a></h3>
+					<p class="subtitle">Merged pull request</p>
+					<ul>
+						<li>
+							<a href="https://github.com/dxdxffgg99/llvm-project/pull/3">#3 — [TailDuplicator] Only the callee operand decides if a tail call is indirect</a>
+							<p>Fixes <code>isIndirectTailCall()</code> so it inspects only the operands that can name the callee, rather than rejecting a tail call as soon as any operand references a global or symbol. This makes indirect tail calls through a jump table, such as x86 non-PIC <code>musttail</code> calls, classified correctly so the <code>tail-dup-indirect-tail-call-size</code> rule applies to them.</p>
+						</li>
+					</ul>
+				</article>
 			</section>
 
 			<section id="skills" class="section">
