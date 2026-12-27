@@ -31,6 +31,7 @@ void vs(
 | **Tested** | 61 compile tests, every module validated by `spirv-val` |
 | **Spec** | [aclang.adoc](https://github.com/aclspv/essential/blob/master/aclang.adoc) — 1,818 lines |
 | **Attributes** | 23 (execution model, storage class, layout, builtin, matrix, …) |
+| **Site** | [aclspv.talkischeap.work.gd](https://aclspv.talkischeap.work.gd/) |
 
 **Read (ko-kr)**
 
@@ -44,4 +45,4 @@ void vs(
 
 ---
 
-[github.com/dalmurii](https://github.com/dalmurii) · [aclspv/essential](https://github.com/aclspv/essential)
+[github.com/dalmurii](https://github.com/dalmurii) · [aclspv/essential](https://github.com/aclspv/essential) · [aclspv.talkischeap.work.gd](https://aclspv.talkischeap.work.gd/)
